@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CRIAR ANTENAS EM PERSONAGENS | FREEZA MOBILE</title>
+
+<meta name="theme-color" content="#050b08">
+
+<meta name="description" content="Ferramenta FREEZA MOBILE para modificar automaticamente arquivos MONO BEHAVIORS.">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --green: #00ff88;
+    --dark: #050b08;
+    --panel: #0b1711;
+    --border: rgba(0,255,136,0.20);
+}
+
+body {
+    background: var(--dark);
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* FUNDO */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    background:
+    radial-gradient(circle at 50% 0%, #063b25 0%, transparent 45%),
+    linear-gradient(135deg,#050b08,#07130d,#020604);
+
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    background-image:
+    linear-gradient(rgba(0,255,136,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,136,.025) 1px,transparent 1px);
+
+    background-size: 35px 35px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* CABEÇALHO */
+
+header {
+    padding: 25px 15px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,.45);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(0,255,136,.5);
+}
+
+.subtitle {
+    color: #8fa99a;
+    font-size: 11px;
+    margin-top: 8px;
+    letter-spacing: 3px;
+}
+
+/* CONTEÚDO */
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 30px 16px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    background: rgba(0,255,136,.06);
+}
+
+.hero h1 {
+    font-size: clamp(27px,6vw,45px);
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.hero h1 span {
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,136,.4);
+}
+
+.hero p {
+    color: #9aada2;
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* PAINEL */
+
+.panel {
+    background: rgba(10,23,16,.94);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+.panel-title {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+/* SELEÇÃO */
+
+.upload-area {
+    border: 2px dashed rgba(0,255,136,.35);
+    border-radius: 15px;
+    padding: 30px 15px;
+    text-align: center;
+    background: rgba(0,255,136,.025);
+    transition: .3s;
+}
+
+.upload-area.active,
+.upload-area:hover {
+    border-color: var(--green);
+    background: rgba(0,255,136,.08);
+}
+
+.upload-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+
+.upload-area h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    font-size: 12px;
+    color: #8ca195;
+    line-height: 1.6;
+}
+
+.select-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    transition: .25s;
+}
+
+.select-btn {
+    padding: 13px 18px;
+    border-radius: 9px;
+    background: #103d29;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 12px;
+}
+
+.select-btn:hover {
+    background: var(--green);
+    color: #00190c;
+    transform: translateY(-2px);
+}
+
+input[type="file"] {
+    display: none;
+}
+
+/* INFORMAÇÕES */
+
+.file-info {
+    margin-top: 18px;
+    padding: 14px;
+    background: rgba(0,0,0,.3);
+    border-radius: 10px;
+    font-size: 12px;
+    color: #a9c2b2;
+    line-height: 1.8;
+}
+
+.file-info strong {
+    color: var(--green);
+}
+
+/* COMANDO */
+
+.command {
+    background: #020805;
+    border: 1px solid rgba(0,255,136,.15);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow-x: auto;
+}
+
+.command p {
+    color: #7d9a87;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.command code {
+    color: var(--green);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* PROCESSAMENTO */
+
+.process-btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: 10px;
+    background: linear-gradient(90deg,#00b968,#00ff88);
+    color: #001a0c;
+    font-size: 14px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 25px rgba(0,255,136,.18);
+    margin-top: 20px;
+}
+
+.process-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 30px rgba(0,255,136,.35);
+}
+
+.process-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* TERMINAL */
+
+.terminal {
+    background: #010503;
+    border: 1px solid rgba(0,255,136,.2);
+    border-radius: 12px;
+    padding: 15px;
+    height: 180px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--green);
+}
+
+.terminal-title {
+    color: #8fa99a;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+/* ESTATÍSTICAS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.stat {
+    background: rgba(0,0,0,.35);
+    padding: 16px 5px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid rgba(0,255,136,.12);
+}
+
+.stat strong {
+    display: block;
+    color: var(--green);
+    font-size: 25px;
+}
+
+.stat span {
+    display: block;
+    color: #82968a;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+/* DOWNLOAD */
+
+.download-btn {
+    width: 100%;
+    padding: 18px;
+    background: #00ff88;
+    color: #00180b;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 20px;
+    display: none;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%,100% { box-shadow: 0 0 8px rgba(0,255,136,.2); }
+    50% { box-shadow: 0 0 25px rgba(0,255,136,.5); }
+}
+
+/* RODAPÉ */
+
+footer {
+    text-align: center;
+    padding: 30px 15px;
+    border-top: 1px solid var(--border);
+    color: #72877a;
+    font-size: 11px;
+    line-height: 2;
+}
+
+footer strong {
+    color: var(--green);
+}
+
+.youtube {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 20px;
+    background: #a60000;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.youtube:hover {
+    background: #e00000;
+}
+
+/* RESPONSIVO */
+
+@media(max-width:500px) {
+    .stats {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .stat strong {
+        font-size: 21px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">FREEZA MOBILE</div>
+
+    <div class="subtitle">
+        TECNOLOGIA • MODIFICAÇÃO • INOVAÇÃO
+    </div>
+
+</header>
+
+<main class="container">
+
+    <section class="hero">
+
+        <div class="badge">
+            ● SISTEMA DE MODIFICAÇÃO AUTOMÁTICA
+        </div>
+
+        <h1>
+            CRIAR ANTENAS<br>
+            <span>EM PERSONAGENS</span>
+        </h1>
+
+        <p>
+            Transforme seus arquivos MONO BEHAVIORS
+            com uma ferramenta inteligente de processamento.
+            Selecione seus arquivos e deixe o sistema trabalhar.
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-title">
+            01 / SELECIONAR MONO BEHAVIORS
+        </div>
+
+        <div class="upload-area" id="dropArea">
+
+            <div class="upload-icon">📁</div>
+
+            <h3>ADICIONE SEUS ARQUIVOS</h3>
+
+            <p>
+                Selecione arquivos .TXT ou uma pasta inteira
+                contendo seus MONO BEHAVIORS.
+            </p>
+
+            <div class="select-buttons">
+
+                <button class="select-btn"
+                onclick="document.getElementById('files').click()">
+                    SELECIONAR ARQUIVOS
+                </button>
+
+                <button class="select-btn"
+                onclick="document.getElementById('folder').click()">
+                    SELECIONAR PASTA
+                </button>
+
+            </div>
+
+        </div>
+
+        <input type="file"
+        id="files"
+        accept=".txt,text/plain"
+        multiple>
+
+        <input type="file"
+        id="folder"
+        webkitdirectory
+        directory
+        multiple>
+
+        <div class="file-info" id="fileInfo">
+            <strong>STATUS:</strong> Aguardando arquivos...
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="panel-title">
+            02 / CONFIGURAÇÃO DA MODIFICAÇÃO
+        </div>
+
+        <p style="color:#91a89a;font-size:12px;line-height:1.8">
+
+            O sistema procura automaticamente a estrutura
+            Matrix4x4f data e verifica se o último comando
+            float e33 possui valor igual a 1.
+
+        </p>
+
+        <div class="command">
+
+            <p>VALOR ORIGINAL:</p>
+
+            <code>0 float e33 = 1</code>
+
+        </div>
+
+        <div class="command">
+
+            <p>VALOR MODIFICADO:</p>
+
+            <code>0 float e33 = 90.000</code>
+
+        </div>
+
+        <div class="file-info">
+
+            <strong>ATENÇÃO:</strong>
+            Os demais comandos e valores dos arquivos
+            serão preservados. Somente a alteração
+            especificada será aplicada.
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="panel-title">
+            03 / CENTRAL DE PROCESSAMENTO
+        </div>
+
+        <div class="terminal-title">
+            FREEZA MOBILE TERMINAL // SYSTEM ONLINE
+        </div>
+
+        <div class="terminal" id="terminal">
+
+            <div>> Inicializando sistema...</div>
+            <div>> Aguardando arquivos MONO BEHAVIORS...</div>
+            <div>> Sistema pronto.</div>
+
+        </div>
+
+        <button class="process-btn"
+        id="processBtn"
+        onclick="processFiles()">
+
+            ⚡ INICIAR MODIFICAÇÃO AUTOMÁTICA
+
+        </button>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="total">0</strong>
+                <span>ARQUIVOS</span>
+            </div>
+
+            <div class="stat">
+                <strong id="modified">0</strong>
+                <span>MODIFICADOS</span>
+            </div>
+
+            <div class="stat">
+                <strong id="ignored">0</strong>
+                <span>IGNORADOS</span>
+            </div>
+
+        </div>
+
+        <button class="download-btn"
+        id="downloadBtn"
+        onclick="downloadZip()">
+
+            ↓ BAIXAR MONO BEHAVIORS MODIFICADOS
+
+        </button>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <strong>CRIADO POR FREEZA MOBILE</strong>
+
+    <br>
+
+    Ferramenta de processamento de arquivos MONO BEHAVIORS.
+
+    <br>
+
+    Todos os direitos reservados.
+
+    <br>
+
+    <a class="youtube"
+    href="https://youtube.com/@freezamobile?si=ZLkXGeYlkxEYDg8u"
+    target="_blank"
+    rel="noopener noreferrer">
+
+        ▶ ACESSAR CANAL NO YOUTUBE
+
+    </a>
+
+</footer>
+
+
+<script>
+
+let selectedFiles = [];
+let processedFiles = [];
+let zipReady = false;
+
+const filesInput = document.getElementById("files");
+const folderInput = document.getElementById("folder");
+
+const dropArea = document.getElementById("dropArea");
+const fileInfo = document.getElementById("fileInfo");
+
+const terminal = document.getElementById("terminal");
+
+const processBtn = document.getElementById("processBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+
+
+/* TERMINAL */
+
+function log(message) {
+
+    const line = document.createElement("div");
+
+    line.textContent = "> " + message;
+
+    terminal.appendChild(line);
+
+    terminal.scrollTop = terminal.scrollHeight;
+
+}
+
+
+/* SELEÇÃO DE ARQUIVOS */
+
+function setFiles(fileList) {
+
+    selectedFiles = Array.from(fileList).filter(file => {
+
+        return file.name.toLowerCase().endsWith(".txt");
+
+    });
+
+    processedFiles = [];
+
+    zipReady = false;
+
+    downloadBtn.style.display = "none";
+
+    document.getElementById("total").textContent =
+    selectedFiles.length;
+
+    document.getElementById("modified").textContent = "0";
+
+    document.getElementById("ignored").textContent = "0";
+
+    fileInfo.innerHTML = `
+        <strong>ARQUIVOS SELECIONADOS:</strong>
+        ${selectedFiles.length}
+        <br>
+        <strong>STATUS:</strong>
+        Pronto para processamento.
+    `;
+
+    log(selectedFiles.length + " arquivos selecionados.");
+
+}
+
+
+filesInput.addEventListener("change", event => {
+
+    setFiles(event.target.files);
+
+});
+
+
+folderInput.addEventListener("change", event => {
+
+    setFiles(event.target.files);
+
+});
+
+
+/* ARRASTAR E SOLTAR */
+
+dropArea.addEventListener("dragover", event => {
+
+    event.preventDefault();
+
+    dropArea.classList.add("active");
+
+});
+
+
+dropArea.addEventListener("dragleave", () => {
+
+    dropArea.classList.remove("active");
+
+});
+
+
+dropArea.addEventListener("drop", event => {
+
+    event.preventDefault();
+
+    dropArea.classList.remove("active");
+
+    setFiles(event.dataTransfer.files);
+
+});
+
+
+/* IDENTIFICAR E MODIFICAR MATRIX4X4F */
+
+function modifyContent(content) {
+
+    const lines = content.split(/\r\n|\n|\r/);
+
+    let changes = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+
+        // Identifica o início de uma seção numerada.
+
+        if (!/^\s*\[\d+\]\s*$/.test(lines[i])) {
+            continue;
+        }
+
+        // Localiza Matrix4x4f antes da próxima seção.
+
+        let matrixIndex = -1;
+        let endIndex = lines.length;
+
+        for (let j = i + 1; j < lines.length; j++) {
+
+            if (/^\s*\[\d+\]\s*$/.test(lines[j])) {
+
+                endIndex = j;
+                break;
+
+            }
+
+            if (/^\s*\d+\s+Matrix4x4f data\s*$/.test(lines[j])) {
+
+                matrixIndex = j;
+                break;
+
+            }
+
+        }
+
+        if (matrixIndex === -1) {
+            continue;
+        }
+
+        // Localiza o último comando float da estrutura.
+
+        let lastFloatIndex = -1;
+        let e33Index = -1;
+
+        for (let j = matrixIndex + 1; j < endIndex; j++) {
+
+            if (/^\s*\d+\s+float\s+e\d\d\s*=/.test(lines[j])) {
+
+                lastFloatIndex = j;
+
+            }
+
+            if (/^\s*\d+\s+float\s+e33\s*=/.test(lines[j])) {
+
+                e33Index = j;
+
+            }
+
+        }
+
+        // e33 precisa ser o último comando float.
+
+        if (e33Index === -1 || e33Index !== lastFloatIndex) {
+            continue;
+        }
+
+        const match = lines[e33Index].match(
+            /^(\s*\d+\s+float\s+e33\s*=\s*)([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*$/
+        );
+
+        if (!match) {
+            continue;
+        }
+
+        const originalValue = Number(match[2]);
+
+        // Modifica somente quando o valor original é exatamente 1.
+
+        if (originalValue === 1) {
+
+            lines[e33Index] = match[1] + "90.000";
+
+            changes++;
+
+        }
+
+    }
+
+    return {
+
+        content: lines.join(
+            content.includes("\r\n") ? "\r\n" :
+            content.includes("\r") && !content.includes("\n") ? "\r" :
+            "\n"
+        ),
+
+        changes: changes
+
+    };
+
+}
+
+
+/* PROCESSAMENTO */
+
+async function processFiles() {
+
+    if (selectedFiles.length === 0) {
+
+        alert("Selecione seus arquivos MONO BEHAVIORS primeiro!");
+
+        return;
+
+    }
+
+    if (typeof JSZip === "undefined") {
+
+        alert("Não foi possível carregar o sistema ZIP. Verifique sua conexão com a internet.");
+
+        return;
+
+    }
+
+    processBtn.disabled = true;
+
+    downloadBtn.style.display = "none";
+
+    processedFiles = [];
+
+    zipReady = false;
+
+    let modifiedCount = 0;
+    let ignoredCount = 0;
+
+    terminal.innerHTML = "";
+
+    log("INICIANDO PROCESSAMENTO...");
+    log("ANALISANDO ESTRUTURAS MATRIX4X4F...");
+
+    try {
+
+        for (let i = 0; i < selectedFiles.length; i++) {
+
+            const file = selectedFiles[i];
+
+            log("ANALISANDO: " + file.name);
+
+            const original = await file.text();
+
+            const result = modifyContent(original);
+
+            if (result.changes > 0) {
+
+                modifiedCount++;
+
+                log("ALTERAÇÃO APLICADA COM SUCESSO!");
+
+                log("COMANDO e33 = 90.000");
+
+            } else {
+
+                ignoredCount++;
+
+                log("NENHUMA ALTERAÇÃO NECESSÁRIA.");
+
+            }
+
+            processedFiles.push({
+
+                name: file.webkitRelativePath || file.name,
+
+                content: result.content,
+
+                modified: result.changes > 0,
+
+                changes: result.changes
+
+            });
+
+            document.getElementById("total").textContent = i + 1;
+
+            document.getElementById("modified").textContent =
+            modifiedCount;
+
+            document.getElementById("ignored").textContent =
+            ignoredCount;
+
+            await new Promise(resolve => setTimeout(resolve, 30));
+
+        }
+
+        log("--------------------------------");
+
+        log("PROCESSAMENTO FINALIZADO!");
+
+        log("ARQUIVOS MODIFICADOS: " + modifiedCount);
+
+        log("ARQUIVOS SEM ALTERAÇÃO: " + ignoredCount);
+
+        log("PREPARANDO PACOTE ZIP...");
+
+        zipReady = true;
+
+        downloadBtn.style.display = "block";
+
+        fileInfo.innerHTML = `
+            <strong>✓ PROCESSAMENTO CONCLUÍDO!</strong>
+            <br>
+            Arquivos analisados: ${selectedFiles.length}
+            <br>
+            Arquivos modificados: ${modifiedCount}
+            <br>
+            Arquivos ignorados: ${ignoredCount}
+        `;
+
+        log("SISTEMA PRONTO PARA DOWNLOAD.");
+
+    } catch (error) {
+
+        log("ERRO: " + error.message);
+
+        alert("Ocorreu um erro durante o processamento.");
+
+    }
+
+    processBtn.disabled = false;
+
+}
+
+
+/* GERAR DOWNLOAD ZIP */
+
+async function downloadZip() {
+
+    if (!zipReady || processedFiles.length === 0) {
+
+        alert("Nenhum arquivo processado disponível.");
+
+        return;
+
+    }
+
+    const zip = new JSZip();
+
+    processedFiles.forEach(file => {
+
+        zip.file(
+            file.name,
+            file.content
+        );
+
+    });
+
+    log("COMPACTANDO ARQUIVOS...");
+
+    const blob = await zip.generateAsync({
+
+        type: "blob",
+
+        compression: "DEFLATE",
+
+        compressionOptions: {
+            level: 6
+        }
+
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "MONO_BEHAVIORS_MODIFICADOS.zip";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    log("DOWNLOAD INICIADO COM SUCESSO!");
+
+}
+
+</script>
+
+</body>
+</html>
